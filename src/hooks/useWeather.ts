@@ -1,8 +1,14 @@
 import { useWeatherStore } from '../store/weatherStore';
-import { fetchCurrentWeather, fetchForecast, fetchAirQuality, fetchCurrentWeatherByCoords, fetchForecastByCoords } from '../lib/api';
+import {
+  fetchCurrentWeather,
+  fetchForecast,
+  fetchAirQuality,
+  fetchCurrentWeatherByCoords,
+  fetchForecastByCoords,
+} from '../lib/api';
 
 export function useWeather() {
-  const { setWeatherData, setLoading, setError, setLastCity, units } = useWeatherStore();
+  const { setWeatherData, setLoading, setError, setLastCity } = useWeatherStore();
 
   const searchCity = async (city: string) => {
     if (!city.trim()) return;
@@ -11,8 +17,7 @@ export function useWeather() {
     try {
       // Fetch current weather first to get coordinates for air pollution API
       const current = await fetchCurrentWeather(city, 'metric');
-      const lat = current.coord.lat;
-      const lon = current.coord.lon;
+      const { lat, lon } = current.coord;
 
       // Fetch forecast and AQI in parallel
       const [forecast, aqi] = await Promise.all([
@@ -22,8 +27,15 @@ export function useWeather() {
 
       setWeatherData(current, forecast.list, aqi);
       setLastCity(current.name);
-    } catch (err: any) {
-      setError(err.message || 'An error occurred while fetching weather data');
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'An error occurred while fetching weather data';
+      setError(message);
+    } finally {
+      // Always clear the loading spinner — even on network failure or rate-limit
+      setLoading(false);
     }
   };
 
@@ -31,9 +43,8 @@ export function useWeather() {
     setLoading(true);
     setError(null);
     try {
-      // Fetch by coordinates
       const current = await fetchCurrentWeatherByCoords(lat, lon, 'metric');
-      
+
       const [forecast, aqi] = await Promise.all([
         fetchForecastByCoords(lat, lon, 'metric'),
         fetchAirQuality(lat, lon),
@@ -41,13 +52,17 @@ export function useWeather() {
 
       setWeatherData(current, forecast.list, aqi);
       setLastCity(current.name);
-    } catch (err: any) {
-      setError(err.message || 'An error occurred while fetching weather data');
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'An error occurred while fetching weather data';
+      setError(message);
+    } finally {
+      // Always clear the loading spinner — even on network failure or rate-limit
+      setLoading(false);
     }
   };
 
-  return {
-    searchCity,
-    searchCoords,
-  };
+  return { searchCity, searchCoords };
 }
