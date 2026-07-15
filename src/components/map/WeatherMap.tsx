@@ -32,7 +32,20 @@ function MapFlyer({ center, zoom }: { center: [number, number]; zoom: number }) 
   return null;
 }
 
-export const WeatherMap: React.FC = () => {
+// Extract map instance to parent contexts
+function MapExtractor({ onMapReady }: { onMapReady: (map: L.Map) => void }) {
+  const map = useMap();
+  useEffect(() => {
+    if (map) onMapReady(map);
+  }, [map, onMapReady]);
+  return null;
+}
+
+interface WeatherMapProps {
+  onMapReady?: (map: L.Map) => void;
+}
+
+export const WeatherMap: React.FC<WeatherMapProps> = ({ onMapReady }) => {
   const { mapStore, updateMapStore, units } = useWeatherStore();
   const { activeOverlay, clickedLocation, cityMarkerWeather, temperatureFilter } = mapStore;
   const KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
@@ -132,6 +145,7 @@ export const WeatherMap: React.FC = () => {
         })}
 
         <MapClickHandler onMapClick={handleMapClick} />
+        {onMapReady && <MapExtractor onMapReady={onMapReady} />}
       </MapContainer>
     </div>
   );

@@ -4,13 +4,17 @@ import { useWeatherStore } from '../../store/weatherStore';
 import { REGION_INFO } from '../../data/regionData';
 import { GlassCard } from '../ui/GlassCard';
 import { RegionStatsCard } from './RegionStatsCard';
-import { useMap } from 'react-leaflet';
+import L from 'leaflet';
 import { toast } from 'sonner';
 
-export const RegionSearchPanel: React.FC = () => {
+interface RegionSearchPanelProps {
+  mapInstance: L.Map | null;
+}
+
+export const RegionSearchPanel: React.FC<RegionSearchPanelProps> = ({ mapInstance }) => {
   const { mapStore, updateMapStore } = useWeatherStore();
   const { selectedCountry, selectedState, temperatureFilter } = mapStore;
-  const map = useMap();
+  const map = mapInstance;
 
   const countries = ['India', 'United Kingdom', 'United States', 'Japan', 'Australia', 'South Africa', 'Brazil', 'Egypt'];
   const statesByCountry: Record<string, string[]> = {

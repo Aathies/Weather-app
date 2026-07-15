@@ -10,20 +10,23 @@ import { MapLegend } from '../components/map/MapLegend';
 import { MapTimeline } from '../components/map/MapTimeline';
 import { TemperatureZoneCard } from '../components/map/TemperatureZoneCard';
 
+import L from 'leaflet';
+
 export const MapPage: React.FC = () => {
   const { mapStore } = useWeatherStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
 
   return (
     <div className="w-full h-[calc(100vh-4rem)] flex relative overflow-hidden bg-slate-950 text-white select-none">
       {/* Region Search Panel Sidebar (Desktop) */}
       <div className="hidden lg:flex w-72 h-full flex-col border-r border-white/10 bg-slate-950/70 p-3 select-none flex-shrink-0 z-20">
-        <RegionSearchPanel />
+        <RegionSearchPanel mapInstance={mapInstance} />
       </div>
 
       {/* Main Map View Space */}
       <div className="flex-1 h-full relative z-10">
-        <WeatherMap />
+        <WeatherMap onMapReady={setMapInstance} />
 
         {/* Floating Controls Overlay (Top Right) */}
         <div className="absolute top-4 right-4 z-20 hidden md:block">
@@ -76,7 +79,7 @@ export const MapPage: React.FC = () => {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <RegionSearchPanel />
+              <RegionSearchPanel mapInstance={mapInstance} />
               <MapOverlayControls />
               <TemperatureZoneCard />
             </div>
